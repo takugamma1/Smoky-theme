@@ -382,6 +382,9 @@
     }
   },
   "smoky": {
+    "allergens": {
+      "note": "Our dishes may contain the following allergens."
+    },
     "order": {
       "closed_title": "We're closed right now",
       "closed_text": "We take orders every day from [open] to [close]. Delivery until [last].",

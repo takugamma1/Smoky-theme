@@ -354,6 +354,9 @@
     }
   },
   "smoky": {
+    "allergens": {
+      "note": "Unsere Gerichte können die folgenden Allergene enthalten."
+    },
     "order": {
       "closed_title": "Wir haben gerade geschlossen",
       "closed_text": "Bestellungen täglich von [open] bis [close] Uhr. Lieferung bis [last] Uhr.",

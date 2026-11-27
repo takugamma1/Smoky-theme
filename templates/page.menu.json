@@ -144,64 +144,56 @@
           "type": "allergen",
           "settings": {
             "icon": "gluten",
-            "label": "Зърнени култури, съдържащи глутен",
-            "number": "1"
+            "label": "Зърнени култури, съдържащи глутен"
           }
         },
         "allergen_eggs": {
           "type": "allergen",
           "settings": {
             "icon": "eggs",
-            "label": "Яйца и продукти от тях",
-            "number": "3"
+            "label": "Яйца и продукти от тях"
           }
         },
         "allergen_peanuts": {
           "type": "allergen",
           "settings": {
             "icon": "peanuts",
-            "label": "Фъстъци и продукти от тях",
-            "number": "5"
+            "label": "Фъстъци и продукти от тях"
           }
         },
         "allergen_soy": {
           "type": "allergen",
           "settings": {
             "icon": "soy",
-            "label": "Соя и соеви продукти",
-            "number": "6"
+            "label": "Соя и соеви продукти"
           }
         },
         "allergen_milk": {
           "type": "allergen",
           "settings": {
             "icon": "milk",
-            "label": "Мляко и млечни продукти",
-            "number": "7"
+            "label": "Мляко и млечни продукти"
           }
         },
         "allergen_nuts": {
           "type": "allergen",
           "settings": {
             "icon": "nuts",
-            "label": "Ядки",
-            "number": "8"
+            "label": "Ядки"
           }
         },
         "allergen_mustard": {
           "type": "allergen",
           "settings": {
             "icon": "mustard",
-            "label": "Синап и синапено семе (горчица)",
-            "number": "10"
+            "label": "Синап и синапено семе (горчица)"
           }
         },
         "allergen_sesame": {
           "type": "allergen",
           "settings": {
             "icon": "sesame",
-            "label": "Сусамово семе и продукти от него",
-            "number": "11"
+            "label": "Сусамово семе и продукти от него"
           }
         }
       },
@@ -218,7 +210,6 @@
       "settings": {
         "kicker": "Добре е да знаеш",
         "heading": "Алергени",
-        "text": "Ястията ни могат да съдържат следните алергени. Номерата са по европейския списък на алергените.",
         "show_mascot": true
       }
     }
