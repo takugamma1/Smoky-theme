@@ -87,6 +87,13 @@
             "title": "Скара"
           }
         },
+        "cat_kombo": {
+          "type": "category",
+          "settings": {
+            "collection": "комбо-менюта",
+            "title": "Комбо менюта"
+          }
+        },
         "cat_salati": {
           "type": "category",
           "settings": {
@@ -118,6 +125,7 @@
       },
       "block_order": [
         "cat_skara",
+        "cat_kombo",
         "cat_salati",
         "cat_garnituri",
         "cat_sandvichi",
