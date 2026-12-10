@@ -23,11 +23,79 @@
   content=""
 >
 
+{%- comment -%}
+  Smoky SEO: every page gets a search title and description. A value typed in the admin
+  (Search engine listing) wins on the default language; otherwise the texts come from
+  locales (smoky.seo.*), so en / de get their own. Products and collections use a pattern
+  with the live name and price.
+{%- endcomment -%}
 {%- liquid
-  assign og_title = page_title | default: shop.name
+  assign seo_open = settings.smoky_open_time | default: '09:00'
+  assign seo_open_lead = seo_open | slice: 0
+  if seo_open_lead == '0'
+    assign seo_open = seo_open | slice: 1, 4
+  endif
+  assign seo_close = settings.smoky_close_time | default: '21:00'
+  assign seo_address = settings.smoky_store_address | default: 'бул. „Цар Освободител“ 76 А, Варна'
+  assign seo_phone = '+359 52 830 300'
+  assign seo_title = page_title
+  assign seo_description = page_description
+
+  case request.page_type
+    when 'index'
+      if page_title == blank or page_title == shop.name
+        assign seo_title = 'smoky.seo.home_title' | t
+      endif
+      if page_description == blank
+        assign seo_description = 'smoky.seo.home_description' | t: open: seo_open, close: seo_close
+      endif
+    when 'product'
+      if product.metafields.global.title_tag == blank or request.locale.primary == false
+        assign seo_title = 'smoky.seo.product_title' | t: title: product.title
+      endif
+      if product.metafields.global.description_tag == blank or request.locale.primary == false
+        assign seo_price = product.price | money | strip_html
+        assign seo_description = 'smoky.seo.product_description' | t: title: product.title, price: seo_price, open: seo_open, close: seo_close
+      endif
+    when 'collection'
+      if collection.metafields.global.title_tag == blank or request.locale.primary == false
+        assign seo_title = 'smoky.seo.collection_title' | t: title: collection.title
+      endif
+      if collection.metafields.global.description_tag == blank or request.locale.primary == false
+        assign seo_description = 'smoky.seo.collection_description' | t: title: collection.title, open: seo_open, close: seo_close
+      endif
+    when 'page'
+      assign seo_key = ''
+      case page.template_suffix
+        when 'menu', 'about', 'faq', 'delivery', 'contact', 'story'
+          assign seo_key = page.template_suffix
+      endcase
+      if seo_key != ''
+        if page.metafields.global.title_tag == blank or request.locale.primary == false
+          assign seo_title_key = 'smoky.seo.' | append: seo_key | append: '_title'
+          assign seo_title = seo_title_key | t
+        endif
+        if page.metafields.global.description_tag == blank or request.locale.primary == false
+          assign seo_description_key = 'smoky.seo.' | append: seo_key | append: '_description'
+          assign seo_description = seo_description_key | t: open: seo_open, close: seo_close, address: seo_address, phone: seo_phone
+        endif
+      endif
+  endcase
+
+  comment
+    Share image: the page's own picture, else the homepage hero from Files.
+  endcomment
+  assign seo_image = page_image
+  if seo_image == blank
+    assign seo_image = images['hf_20261028_212315_6ed8ae8c-0c21-4176-91ec-a2bcf1190697.png']
+  endif
+-%}
+
+{%- liquid
+  assign og_title = seo_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
-  assign og_description = page_description | default: shop.description | default: shop.name
+  assign og_description = seo_description | default: shop.description | default: shop.name
 
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -48,7 +116,7 @@
 >
 <meta
   property="og:title"
-  content="{{ og_title | escape }}"
+  content="{{ og_title | escape_once }}"
 >
 <meta
   property="og:type"
@@ -56,25 +124,26 @@
 >
 <meta
   property="og:description"
-  content="{{ og_description | escape }}"
+  content="{{ og_description | escape_once }}"
 >
 
-{%- if page_image -%}
+<meta
+  property="og:locale"
+  content="{{ request.locale.iso_code | replace: 'bg', 'bg_BG' | replace: 'en', 'en_GB' | replace: 'de', 'de_DE' }}"
+>
+
+{%- if seo_image != blank -%}
   <meta
     property="og:image"
-    content="http:{{ page_image | image_url }}"
+    content="{{ seo_image | image_url: width: 1200 | prepend: 'https:' }}"
   >
   <meta
     property="og:image:secure_url"
-    content="https:{{ page_image | image_url }}"
+    content="{{ seo_image | image_url: width: 1200 | prepend: 'https:' }}"
   >
   <meta
-    property="og:image:width"
-    content="{{ page_image.width }}"
-  >
-  <meta
-    property="og:image:height"
-    content="{{ page_image.height }}"
+    name="twitter:image"
+    content="{{ seo_image | image_url: width: 1200 | prepend: 'https:' }}"
   >
 {%- endif -%}
 
@@ -101,18 +170,18 @@
 >
 <meta
   name="twitter:title"
-  content="{{ og_title | escape }}"
+  content="{{ og_title | escape_once }}"
 >
 <meta
   name="twitter:description"
-  content="{{ og_description | escape }}"
+  content="{{ og_description | escape_once }}"
 >
 
 <title>
-  {{ page_title }}
-  {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
-  {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {{ seo_title | escape_once }}
+  {%- if current_tags %} &ndash; {{ current_tags | join: ', ' | escape }}{% endif -%}
+  {%- if current_page != 1 %} &ndash; {{ 'smoky.seo.page_n' | t: number: current_page }}{% endif -%}
+  {%- unless seo_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
 </title>
 
 <link
@@ -120,9 +189,19 @@
   href="{{ canonical_url }}"
 >
 
-{% if page_description %}
+{% if seo_description != blank %}
   <meta
     name="description"
-    content="{{ page_description | escape }}"
+    content="{{ seo_description | escape_once }}"
   >
 {% endif %}
+
+{%- comment -%} Local signals for Bing / map crawlers. {%- endcomment -%}
+<meta name="geo.region" content="BG-03">
+<meta name="geo.placename" content="Varna">
+{%- if settings.smoky_store_lat != blank and settings.smoky_store_lng != blank %}
+<meta name="geo.position" content="{{ settings.smoky_store_lat }};{{ settings.smoky_store_lng }}">
+<meta name="ICBM" content="{{ settings.smoky_store_lat }}, {{ settings.smoky_store_lng }}">
+{%- endif %}
+
+{% render 'smoky-structured-data', seo_image: seo_image %}

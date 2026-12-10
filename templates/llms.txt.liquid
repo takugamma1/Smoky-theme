@@ -1,0 +1,65 @@
+{%- comment -%}
+  /llms.txt — a short, factual description of Smoky for AI assistants (ChatGPT, Claude,
+  Perplexity, Gemini). Only the `request` and `agents` objects exist here, so the facts are
+  written out: when the address, hours, delivery terms or menu groups change, change them
+  here too (they mirror theme settings smoky_store_address / smoky_open_time /
+  smoky_close_time / smoky_last_delivery_time / smoky_zones and the footer).
+  Shopping agents keep Shopify's own instructions at /agents.md.
+{%- endcomment -%}
+{%- assign o = request.origin -%}
+# Smoky — балканска скара във Варна (Balkan grill restaurant in Varna, Bulgaria)
+
+> Smoky е ресторант за балканска скара във Варна, България, с онлайн поръчка за доставка и вземане от място. Кебапчета, кюфтета, чебапи, ущипци, ребра, пържоли и Black Angus от прясно българско месо, изпечени на момента. Smoky is a Balkan grill restaurant in Varna, Bulgaria: kebapche, kyufte, cevapi, ushtipci, ribs, steaks and Black Angus, grilled to order, with online ordering for delivery and pickup.
+
+## Основни факти / Key facts
+
+- Име / Name: Smoky (Smoky Grill)
+- Тип / Type: ресторант за скара, доставка на храна и вземане от място — grill restaurant, food delivery and takeaway
+- Адрес / Address: бул. „Цар Освободител“ 76 А, Варна, България — 76 A Tsar Osvoboditel Blvd, Varna, Bulgaria
+- Карта / Map: https://maps.app.goo.gl/a7QXRiJhVhydZZjH9
+- Телефон / Phone: +359 52 830 300
+- Имейл / Email: social@smoky.bg
+- Работно време / Opening hours: всеки ден 09:00–21:00 (every day, Europe/Sofia time)
+- Последна поръчка за доставка / Last delivery order: 20:40
+- Кухня / Cuisine: българска и балканска скара, сръбска скара (чебапи, ущипци) — Bulgarian and Balkan grill, Serbian-style cevapi and ushtipci
+- Валута / Currency: EUR
+- Плащане / Payment: онлайн с карта при поръчка — card payment online at checkout
+- Езици на сайта / Site languages: български ({{ o }}/), English ({{ o }}/en), Deutsch ({{ o }}/de)
+- Instagram: https://www.instagram.com/smokygrill.bg/
+
+## Доставка и вземане / Delivery and pickup
+
+- Доставка във Варна до 5 км от ресторанта. Delivery within Varna, up to 5 km from the restaurant.
+- До 2 км: минимална поръчка 10,99 €, доставка 2,59 €. Up to 2 km: minimum order €10.99, delivery fee €2.59.
+- 2–4 км: минимална поръчка 12,99 €, доставка 3,49 €. 2–4 km: minimum order €12.99, delivery fee €3.49.
+- 4–5 км: минимална поръчка 15,00 €, доставка 3,99 €. 4–5 km: minimum order €15.00, delivery fee €3.99.
+- Вземане от място без минимална поръчка и без такса. Pickup at the restaurant has no minimum order and no fee.
+- Храната се приготвя след поръчката; обичайното време за доставка е 30–45 минути. Food is grilled after the order is placed; typical delivery time is 30–45 minutes.
+- Точната такса и минимум за даден адрес се показват в количката преди плащане. The exact fee and minimum for an address are shown in the cart before payment.
+
+## Меню / Menu
+
+Актуалните цени са на страницата с менюто. Current prices are on the menu page.
+
+- [Меню с цени / Menu with prices]({{ o }}/pages/меню): всички ястия и напитки, с онлайн поръчка
+- Скара / Grill: кебапче, свинско кюфте, чебапи, ущипци, домашна наденица, телешко кюфте 100% Black Angus, телешка сатленка 100% Black Angus, свинска вратна пържола, свински ребра, пилешко филе, пилешка пържола, пуешки бифтек
+- Комбо менюта / Combo meals: комбо с кебапчета, комбо с кюфтета, комбо с чебапи, Мъжко комбо
+- Сандвичи / Sandwiches: Майсторски сандвич (пърленка, ущипци, айвар, лук, зеле, смоуки сос), Принцеса
+- Салати / Salads: шопска, снежанка, руска, бобена, зеле
+- Гарнитури и сосове / Sides and sauces: картофи, батат, ориз, пърленка, сос
+- Напитки / Drinks: безалкохолни, айрян, бира
+
+## Страници / Pages
+
+- [Начало / Home]({{ o }}/): какво е Smoky и как се поръчва
+- [Доставка и плащане / Delivery and payment]({{ o }}/pages/доставка-и-плащания): зони, време, цена, плащане
+- [Често задавани въпроси / FAQ]({{ o }}/pages/често-задавани-въпроси): доставка, поръчки, алергени, кетъринг
+- [За нас / About]({{ o }}/pages/за-нас): историята и как готвим — месото се мели и овкусява всеки ден от наши транжори
+- [Ресторантът / The restaurant]({{ o }}/pages/обекти): скара на място и скара за събития
+- [Контакт / Contact]({{ o }}/pages/contact): адрес, телефон, работно време, запитвания за кетъринг
+
+## За AI агенти / For AI agents
+
+- Sitemap: {{ o }}/sitemap.xml
+- Инструкции за пазаруващи агенти (UCP / MCP) / Instructions for shopping agents: {{ o }}/agents.md
+- При въпрос за цена, наличност или зона на доставка цитирайте страницата с менюто или страницата за доставка — те се обновяват на живо. For prices, availability or delivery zones, cite the menu page or the delivery page; they are kept up to date.

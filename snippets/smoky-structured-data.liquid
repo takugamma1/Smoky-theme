@@ -1,0 +1,133 @@
+{%- doc -%}
+  Smoky structured data (JSON-LD) for search engines and AI assistants: the restaurant
+  (address, hours, phone, menu link), the website, and the breadcrumb trail of the page.
+  Product, menu and FAQ data are printed by their own sections.
+
+  Address, coordinates and hours come from the theme settings used by the ordering flow,
+  so they cannot drift apart. Phone, e-mail and profiles mirror the footer.
+
+  @param {object} [seo_image] - Share image resolved in meta-tags.
+{%- enddoc -%}
+
+{%- liquid
+  assign sd_origin = request.origin
+  assign sd_home = sd_origin | append: routes.root_url
+  assign sd_restaurant_id = sd_origin | append: '/#restaurant'
+  assign sd_website_id = sd_origin | append: '/#website'
+  assign sd_menu_page = pages['меню']
+  assign sd_menu_url = sd_origin | append: sd_menu_page.url
+  assign sd_address = settings.smoky_store_address | default: 'бул. „Цар Освободител“ 76 А, Варна'
+  assign sd_street = sd_address | split: ',' | first | strip
+  assign sd_open = settings.smoky_open_time | default: '09:00'
+  assign sd_close = settings.smoky_close_time | default: '21:00'
+  assign sd_cuisine = 'smoky.seo.cuisine' | t | split: ', '
+  assign sd_description = 'smoky.seo.restaurant_description' | t
+-%}
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Restaurant",
+        "@id": {{ sd_restaurant_id | json }},
+        "name": "Smoky",
+        "alternateName": ["Smoky Grill", "Smoky Grill Варна", "Смоуки"],
+        "url": {{ sd_home | json }},
+        "description": {{ sd_description | json }},
+        {%- if settings.favicon != blank %}
+        "logo": {{ settings.favicon | image_url: width: 512 | prepend: 'https:' | json }},
+        {%- endif %}
+        {%- if seo_image != blank %}
+        "image": {{ seo_image | image_url: width: 1200 | prepend: 'https:' | json }},
+        {%- endif %}
+        "telephone": "+35952830300",
+        "email": "social@smoky.bg",
+        "priceRange": "€",
+        "currenciesAccepted": "EUR",
+        "paymentAccepted": "Credit Card, Debit Card",
+        "servesCuisine": {{ sd_cuisine | json }},
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": {{ sd_street | json }},
+          "addressLocality": "Варна",
+          "addressRegion": "Варна",
+          "addressCountry": "BG"
+        },
+        {%- if settings.smoky_store_lat != blank and settings.smoky_store_lng != blank %}
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": {{ settings.smoky_store_lat | plus: 0 }},
+          "longitude": {{ settings.smoky_store_lng | plus: 0 }}
+        },
+        {%- endif %}
+        "hasMap": "https://maps.app.goo.gl/a7QXRiJhVhydZZjH9",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": {{ sd_open | json }},
+            "closes": {{ sd_close | json }}
+          }
+        ],
+        "areaServed": { "@type": "City", "name": "Варна" },
+        {%- if sd_menu_page != blank %}
+        "hasMenu": {{ sd_menu_url | json }},
+        "potentialAction": {
+          "@type": "OrderAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": {{ sd_menu_url | json }},
+            "inLanguage": {{ request.locale.iso_code | json }},
+            "actionPlatform": ["https://schema.org/DesktopWebPlatform", "https://schema.org/MobileWebPlatform"]
+          }
+        },
+        {%- endif %}
+        "sameAs": ["https://www.instagram.com/smokygrill.bg/"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": {{ sd_website_id | json }},
+        "url": {{ sd_home | json }},
+        "name": "Smoky",
+        "inLanguage": {{ request.locale.iso_code | json }},
+        "publisher": { "@id": {{ sd_restaurant_id | json }} }
+      }
+      {%- liquid
+        assign sd_crumb_name = ''
+        assign sd_crumb_mid = false
+        case request.page_type
+          when 'product'
+            assign sd_crumb_name = product.title
+            assign sd_crumb_mid = true
+          when 'collection'
+            assign sd_crumb_name = collection.title
+            assign sd_crumb_mid = true
+          when 'page'
+            assign sd_crumb_name = page.title
+          when 'article'
+            assign sd_crumb_name = article.title
+          when 'blog'
+            assign sd_crumb_name = blog.title
+        endcase
+        if sd_menu_page == blank or page.template_suffix == 'menu'
+          assign sd_crumb_mid = false
+        endif
+      -%}
+      {%- if sd_crumb_name != '' -%}
+      ,{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": {{ 'smoky.general.home' | t | json }}, "item": {{ sd_home | json }} },
+          {%- if sd_crumb_mid %}
+          { "@type": "ListItem", "position": 2, "name": {{ 'smoky.seo.breadcrumb_menu' | t | json }}, "item": {{ sd_menu_url | json }} },
+          { "@type": "ListItem", "position": 3, "name": {{ sd_crumb_name | json }}, "item": {{ canonical_url | json }} }
+          {%- else %}
+          { "@type": "ListItem", "position": 2, "name": {{ sd_crumb_name | json }}, "item": {{ canonical_url | json }} }
+          {%- endif %}
+        ]
+      }
+      {%- endif %}
+    ]
+  }
+</script>

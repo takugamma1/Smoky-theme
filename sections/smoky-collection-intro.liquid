@@ -1,0 +1,79 @@
+{% comment %}
+  Smoky collection intro — the heading and the collection's description above the product
+  grid, so every category page says what it is (for guests and for search engines).
+  The description is written in the admin (Collections → Description) in the default
+  language; on other languages it shows only when it has been translated.
+{% endcomment %}
+
+{%- liquid
+  assign menu_page = pages['меню']
+  assign show_desc = false
+  if collection.description != blank
+    assign show_desc = true
+    if request.locale.primary == false and section.settings.hide_untranslated
+      assign show_desc = false
+    endif
+  endif
+-%}
+
+<section class="smoky-cintro smoky-grained" id="smoky-cintro-{{ section.id }}">
+  <div class="smoky-container smoky-container--small">
+    {%- if menu_page != blank -%}
+      <a href="{{ menu_page.url }}" class="smoky-kicker smoky-cintro__kicker">{{ 'smoky.seo.breadcrumb_menu' | t }}</a>
+    {%- endif -%}
+    <h1 class="smoky-title smoky-title--main smoky-cintro__title">{{ collection.title }}</h1>
+    {%- if show_desc -%}
+      <div class="smoky-cintro__text">{{ collection.description }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #smoky-cintro-{{ section.id }} {
+    background: var(--smoky-cream);
+    color: var(--smoky-dark);
+    padding-block: clamp(120px, 14vw, 190px) clamp(20px, 3vw, 40px);
+    text-align: center;
+  }
+  #smoky-cintro-{{ section.id }} .smoky-cintro__kicker {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: var(--smoky-pink);
+    text-decoration: none;
+  }
+  #smoky-cintro-{{ section.id }} .smoky-cintro__title { margin: 0; }
+  #smoky-cintro-{{ section.id }} .smoky-cintro__text {
+    margin: clamp(18px, 2.4vw, 30px) auto 0;
+    max-width: 62ch;
+    font-size: clamp(16px, 1.25vw, 19px);
+    line-height: 1.6;
+    text-align: left;
+  }
+  #smoky-cintro-{{ section.id }} .smoky-cintro__text p { margin: 0 0 0.9em; }
+  #smoky-cintro-{{ section.id }} .smoky-cintro__text h2 {
+    font-family: var(--smoky-font-heading, inherit);
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.1;
+    margin: 1.4em 0 0.5em;
+    text-transform: uppercase;
+  }
+  #smoky-cintro-{{ section.id }} .smoky-cintro__text a { color: var(--smoky-pink); }
+</style>
+
+{% schema %}
+{
+  "name": "Smoky категория: увод",
+  "tag": "div",
+  "class": "smoky-cintro-wrap",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "hide_untranslated",
+      "label": "Скрий описанието на другите езици",
+      "info": "Докато описанието не е преведено, на en / de се показва само заглавието.",
+      "default": true
+    }
+  ],
+  "presets": []
+}
+{% endschema %}

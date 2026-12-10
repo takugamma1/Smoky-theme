@@ -354,6 +354,31 @@
     }
   },
   "smoky": {
+    "seo": {
+      "home_title": "Grill-Lieferung in Varna – Kebaptsche, Kjufte | Smoky",
+      "home_description": "Balkan-Grill in Varna – Kebaptsche, Kjufte, Ćevapi, Rippchen und Black Angus, frisch gegrillt. Lieferung oder Abholung, täglich {{ open }}–{{ close }}.",
+      "menu_title": "Speisekarte und Preise – Grill, Menüs, Salate | Smoky Varna",
+      "menu_description": "Die ganze Smoky-Speisekarte mit Preisen: Kebaptsche, Kjufte, Ćevapi, Uštipci, Rippchen, Steaks, Black Angus, Menüs, Salate und Beilagen. Online bestellen in Varna.",
+      "menu_h1": "Smoky Speisekarte – Grill-Lieferung in Varna",
+      "about_title": "Über uns – Balkan-Grill aus frischem bulgarischem Fleisch | Smoky",
+      "about_description": "Smoky ist ein Grillrestaurant in Varna: Das Fleisch wird täglich von unseren Metzgern gewolft und gewürzt und frisch auf dem Rost gegrillt.",
+      "faq_title": "Häufige Fragen – Lieferung, Bestellung, Essen | Smoky",
+      "faq_description": "Antworten auf die häufigsten Fragen zu Smoky: Liefergebiet und Lieferzeit in Varna, Mindestbestellwert, Bezahlung, Allergene und Catering.",
+      "delivery_title": "Grill-Lieferung in Varna – Zonen, Preise, Zeiten | Smoky",
+      "delivery_description": "So funktioniert die Smoky-Lieferung in Varna – Zonen, Mindestbestellwert, Liefergebühr, Lieferzeit und Zahlungsarten. Bestellungen täglich {{ open }}–{{ close }}.",
+      "contact_title": "Kontakt – Adresse, Telefon und Öffnungszeiten | Smoky Varna",
+      "contact_description": "Smoky – {{ address }}. Telefon {{ phone }}, täglich {{ open }}–{{ close }}. Schreib uns zu Bestellungen, Catering und Events.",
+      "story_title": "Das Restaurant – Grill vor Ort in Varna | Smoky",
+      "story_description": "Besuch Smoky am {{ address }} – Fleisch frisch vom Rost, warmes Brot und Tische für die ganze Runde. Wir grillen auch auf deinem Event.",
+      "product_title": "{{ title }} – online bestellen in Varna | Smoky",
+      "product_description": "{{ title }} von Smoky in Varna – {{ price }}. Online bestellen mit Lieferung bis zur Tür oder zum Abholen, täglich {{ open }}–{{ close }}.",
+      "collection_title": "{{ title }} – Lieferung in Varna | Smoky",
+      "collection_description": "{{ title }} von Smoky – Preise ansehen und online in Varna bestellen, mit Lieferung oder Abholung. Täglich {{ open }}–{{ close }}.",
+      "restaurant_description": "Smoky ist ein Balkan-Grillrestaurant in Varna, Bulgarien. Kebaptsche, Kjufte, Ćevapi, Uštipci, Rippchen, Steaks und Black Angus aus frischem bulgarischem Fleisch, frisch gegrillt – geliefert oder zum Abholen.",
+      "cuisine": "Bulgarisch, Balkan, Grill, Serbischer Grill",
+      "breadcrumb_menu": "Speisekarte",
+      "page_n": "Seite {{ number }}"
+    },
     "allergens": {
       "note": "Unsere Gerichte können die folgenden Allergene enthalten."
     },

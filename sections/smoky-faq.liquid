@@ -5,6 +5,30 @@
   for the animated height; accessible via button + aria-expanded.
 {% endcomment %}
 
+{%- comment -%}
+  FAQ data for search engines and AI assistants. Every FAQ group on a page writes into the
+  same FAQPage (same @id), so the groups read as one list.
+{%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "@id": {{ canonical_url | append: '#faq' | json }},
+      "inLanguage": {{ request.locale.iso_code | json }},
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.question | strip_html | strip | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | strip | json }} }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
 <section class="smoky-faq smoky-grained{% if section.settings.curve_top %} smoky-curl-top{% endif %}{% if section.settings.curve_bottom %} smoky-curl-bottom{% endif %}" id="smoky-faq-{{ section.id }}">
   <div class="smoky-container smoky-container--small">
     {%- if section.settings.heading != blank -%}

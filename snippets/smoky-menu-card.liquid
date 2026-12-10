@@ -1,0 +1,74 @@
+{%- doc -%}
+  One dish card of the Smoky menu grid: photo on a blob stage, name, portion, price and the
+  order pill. Used by sections/smoky-menu-products.liquid on the menu page and on category
+  (collection) pages. Styles and the add-to-cart script live in that section.
+
+  @param {object} product - The dish.
+  @param {number} index - Position in the grid (0-based); picks one of the 4 blob layouts.
+  @param {string} blob_a - SVG path of the pink blob.
+  @param {string} blob_b - SVG path of the dot blob.
+  @param {string} blob_c - SVG path of the dark blob.
+  @param {boolean} [show_price] - Show the price.
+  @param {boolean} [ordering] - Online ordering is on (order pill) or off ("coming soon").
+  @param {boolean} [link] - Link the dish name to its own page (category pages only).
+  @param {string} [soon_label] - Text of the inert pill while ordering is off.
+  @param {string} [choose_label] - Accessible label of the variant picker.
+  @param {string} [button_label] - Text of the order pill.
+  @param {string} [added_label] - Text shown after the dish is added.
+{%- enddoc -%}
+
+{%- assign v = index | modulo: 4 | plus: 1 -%}
+<article class="smoky-mp__card smoky-mp__card--v{{ v }}" data-smoky-reveal>
+  <div class="smoky-mp__media">
+    <svg class="smoky-mp__blob smoky-mp__blob--pink" viewBox="-100 -100 200 200" aria-hidden="true"><path d="{{ blob_a }}" fill="var(--smoky-pink)"/></svg>
+    <svg class="smoky-mp__blob smoky-mp__blob--dark" viewBox="-100 -100 200 200" aria-hidden="true"><path d="{{ blob_c }}" fill="var(--smoky-dark)"/></svg>
+    <svg class="smoky-mp__blob smoky-mp__blob--dot" viewBox="-100 -100 200 200" aria-hidden="true"><path d="{{ blob_b }}" fill="var(--smoky-dark)"/></svg>
+    {%- if product.featured_image -%}
+      {{ product.featured_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '400, 600, 800', sizes: '(min-width: 990px) 30vw, 45vw', class: 'smoky-mp__img' }}
+    {%- else -%}
+      <img src="{{ 'smoky-mascot-happy-sticker.svg' | asset_url }}" alt="" loading="lazy" width="249" height="323" class="smoky-mp__img smoky-mp__img--ph">
+    {%- endif -%}
+  </div>
+  <div class="smoky-mp__info">
+    <h3 class="smoky-mp__name">{% if link %}<a href="{{ product.url }}">{{ product.title }}</a>{% else %}{{ product.title }}{% endif %}</h3>
+    {%- assign desc = product.description | strip_html | truncate: 80 -%}
+    {%- if desc != blank -%}<p class="smoky-mp__desc">{{ desc }}</p>{%- endif -%}
+    <div class="smoky-mp__row">
+      {%- if show_price and product.price > 0 -%}<span class="smoky-mp__price">{{ product.price | money }}</span>{%- endif -%}
+      {%- if ordering == false -%}
+        <button type="button" class="smoky-btn smoky-mp__btn smoky-mp__btn--soon" aria-disabled="true">
+          <span class="smoky-btn__shadow"></span>
+          <span class="smoky-btn__content">
+            <span class="smoky-roll"><span>{{ soon_label }}</span><span class="smoky-roll__dup">{{ soon_label }}</span></span>
+          </span>
+        </button>
+      {%- elsif product.available -%}
+        <form class="smoky-mp__add" data-smoky-add data-product-id="{{ product.id }}">
+          {%- if product.has_only_default_variant -%}
+            <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          {%- else -%}
+            {%- # variants are picked right here — the card never leads to the product page -%}
+            <select name="id" class="smoky-mp__variant" aria-label="{{ choose_label | escape }}">
+              {%- for variant in product.variants -%}
+                {%- if variant.available -%}<option value="{{ variant.id }}">{{ variant.title }}</option>{%- endif -%}
+              {%- endfor -%}
+            </select>
+          {%- endif -%}
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="smoky-btn smoky-mp__btn">
+            <span class="smoky-btn__shadow"></span>
+            <span class="smoky-btn__content">
+              <span class="smoky-roll" data-label><span>{{ button_label }}</span><span class="smoky-roll__dup">{{ button_label }}</span></span>
+              <span class="smoky-mp__added" data-added hidden>{{ added_label }}</span>
+            </span>
+          </button>
+        </form>
+      {%- else -%}
+        <span class="smoky-btn smoky-mp__btn smoky-mp__btn--off" aria-disabled="true">
+          <span class="smoky-btn__shadow"></span>
+          <span class="smoky-btn__content">{{ 'smoky.general.sold_out' | t }}</span>
+        </span>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

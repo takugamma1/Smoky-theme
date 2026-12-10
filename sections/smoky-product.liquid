@@ -12,6 +12,11 @@
 {%- assign v = product.selected_or_first_available_variant -%}
 {%- assign col = product.collections.first -%}
 
+{%- # Product data for search engines: name, picture, price, availability. -%}
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
+
 <section class="smoky-product smoky-grained smoky-curl-bottom" id="smoky-product-{{ section.id }}">
   <div class="smoky-container smoky-product__grid">
 

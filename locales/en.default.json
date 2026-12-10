@@ -373,6 +373,31 @@
     }
   },
   "smoky": {
+    "seo": {
+      "home_title": "Grill delivery in Varna – kebapche, kyufte, ribs | Smoky",
+      "home_description": "Balkan grill in Varna – kebapche, kyufte, cevapi, ribs and Black Angus, grilled to order. Delivery or pickup, every day {{ open }}–{{ close }}.",
+      "menu_title": "Menu and prices – grill, combo meals, salads | Smoky Varna",
+      "menu_description": "The full Smoky menu with prices: kebapche, kyufte, cevapi, ushtipci, ribs, steaks, Black Angus, combo meals, salads and sides. Order online in Varna.",
+      "menu_h1": "Smoky menu – grill delivery in Varna",
+      "about_title": "About us – Balkan grill from fresh Bulgarian meat | Smoky",
+      "about_description": "Smoky is a grill restaurant in Varna: the meat is minced and seasoned daily by our own butchers and grilled to order on a real grill. Meet the team.",
+      "faq_title": "FAQ – delivery, orders and food | Smoky Varna",
+      "faq_description": "Answers to the most common questions about Smoky: where and how fast we deliver in Varna, minimum order, payment, allergens and catering.",
+      "delivery_title": "Grill delivery in Varna – zones, fees and times | Smoky",
+      "delivery_description": "How Smoky delivery works in Varna – zones, minimum order, delivery fee, delivery time and payment methods. Orders every day {{ open }}–{{ close }}.",
+      "contact_title": "Contact – address, phone and opening hours | Smoky Varna",
+      "contact_description": "Smoky – {{ address }}. Phone {{ phone }}, open every day {{ open }}–{{ close }}. Write to us about orders, catering and events.",
+      "story_title": "The restaurant – eat at the grill in Varna | Smoky",
+      "story_description": "Visit Smoky at {{ address }} – meat grilled in front of you, warm bread and tables for a crowd. We also bring the grill to your event.",
+      "product_title": "{{ title }} – order online in Varna | Smoky",
+      "product_description": "{{ title }} from Smoky in Varna – {{ price }}. Order online for delivery to your door or pick it up, every day {{ open }}–{{ close }}.",
+      "collection_title": "{{ title }} – delivery in Varna | Smoky",
+      "collection_description": "{{ title }} from Smoky – see the prices and order online in Varna for delivery or pickup. Every day {{ open }}–{{ close }}.",
+      "restaurant_description": "Smoky is a Balkan grill restaurant in Varna, Bulgaria. Kebapche, kyufte, cevapi, ushtipci, ribs, steaks and Black Angus from fresh Bulgarian meat, grilled to order – delivered or ready for pickup.",
+      "cuisine": "Bulgarian, Balkan, Barbecue, Serbian grill",
+      "breadcrumb_menu": "Menu",
+      "page_n": "page {{ number }}"
+    },
     "allergens": {
       "note": "Our dishes may contain the following allergens."
     },

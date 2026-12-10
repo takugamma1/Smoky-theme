@@ -26,6 +26,62 @@
   </a>
 {%- endif -%}
 
+{%- if request.page_type == 'page' -%}
+  {%- # The visible "МЕНЮ" is decorative jumbo text; this is the page's real heading for search engines. -%}
+  <h1 class="visually-hidden">{{ 'smoky.seo.menu_h1' | t }}</h1>
+
+  {%- comment -%} The whole menu with live prices, for search engines and AI assistants. {%- endcomment -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Menu",
+      "@id": {{ canonical_url | append: '#menu' | json }},
+      "name": {{ 'smoky.seo.menu_h1' | t | json }},
+      "url": {{ canonical_url | json }},
+      "inLanguage": {{ request.locale.iso_code | json }},
+      "hasMenuSection": [
+        {%- assign sd_first_section = true -%}
+        {%- for block in section.blocks -%}
+          {%- assign c = block.settings.collection -%}
+          {%- if c != blank and c.products.size > 0 -%}
+            {%- unless sd_first_section -%},{%- endunless -%}
+            {%- assign sd_first_section = false -%}
+            {
+              "@type": "MenuSection",
+              "name": {{ block.settings.title | default: c.title | json }},
+              "hasMenuItem": [
+                {%- for product in c.products limit: section.settings.limit -%}
+                  {
+                    "@type": "MenuItem",
+                    "name": {{ product.title | json }},
+                    {%- assign sd_desc = product.description | strip_html | strip -%}
+                    {%- if sd_desc != blank %}
+                    "description": {{ sd_desc | json }},
+                    {%- endif %}
+                    {%- if product.featured_image %}
+                    "image": {{ product.featured_image | image_url: width: 800 | prepend: 'https:' | json }},
+                    {%- endif %}
+                    "url": {{ request.origin | append: product.url | json }}
+                    {%- if product.price > 0 -%}
+                    ,
+                    "offers": {
+                      "@type": "Offer",
+                      "price": {{ product.price | divided_by: 100.0 | json }},
+                      "priceCurrency": {{ cart.currency.iso_code | json }},
+                      "availability": "https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}"
+                    }
+                    {%- endif %}
+                  }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ]
+            }
+          {%- endif -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
 <section class="smoky-mp smoky-grained{% if section.settings.curve_top %} smoky-curl-top{% endif %}{% if section.settings.curve_bottom %} smoky-curl-bottom{% endif %}" id="smoky-mp-{{ section.id }}">
   <div class="smoky-container">
     {%- if section.settings.heading != blank -%}
@@ -37,7 +93,34 @@
       {%- if block.settings.collection != blank -%}{%- assign has_cols = true -%}{%- endif -%}
     {%- endfor -%}
 
-    {%- if has_cols -%}
+    {%- if request.page_type == 'collection' -%}
+      {%- # category page: the dishes of this one collection, no tabs; names link to the dish pages -%}
+      <div class="smoky-mp__panel">
+        <div class="smoky-mp__grid">
+          {%- for product in collection.products limit: section.settings.limit -%}
+            {%- render 'smoky-menu-card', product: product, index: forloop.index0, link: true, blob_a: blob_a, blob_b: blob_b, blob_c: blob_c, show_price: section.settings.show_price, ordering: section.settings.ordering, soon_label: section.settings.soon_label, choose_label: section.settings.choose_label, button_label: section.settings.button_label, added_label: section.settings.added_label -%}
+          {%- else -%}
+            <p class="smoky-mp__empty">{{ 'smoky.menu.empty' | t }}</p>
+          {%- endfor -%}
+        </div>
+      </div>
+      {%- if collection.products.size > 0 -%}
+        <script type="application/ld+json">
+          {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": {{ collection.title | json }},
+            "url": {{ canonical_url | json }},
+            "numberOfItems": {{ collection.products.size }},
+            "itemListElement": [
+              {%- for product in collection.products limit: section.settings.limit -%}
+                { "@type": "ListItem", "position": {{ forloop.index }}, "name": {{ product.title | json }}, "url": {{ request.origin | append: product.url | json }} }{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            ]
+          }
+        </script>
+      {%- endif -%}
+    {%- elsif has_cols -%}
       <div class="smoky-mp__pills" role="tablist" data-smoky-reveal>
         {%- assign first = true -%}
         {%- for block in section.blocks -%}
@@ -63,61 +146,7 @@
           <div class="smoky-mp__panel" id="mp-panel-{{ block.id }}" {% unless first_panel %}hidden{% endunless %}>
             <div class="smoky-mp__grid">
               {%- for product in c.products limit: section.settings.limit -%}
-                {%- assign v = forloop.index0 | modulo: 4 | plus: 1 -%}
-                <article class="smoky-mp__card smoky-mp__card--v{{ v }}" data-smoky-reveal>
-                  <div class="smoky-mp__media">
-                    <svg class="smoky-mp__blob smoky-mp__blob--pink" viewBox="-100 -100 200 200" aria-hidden="true"><path d="{{ blob_a }}" fill="var(--smoky-pink)"/></svg>
-                    <svg class="smoky-mp__blob smoky-mp__blob--dark" viewBox="-100 -100 200 200" aria-hidden="true"><path d="{{ blob_c }}" fill="var(--smoky-dark)"/></svg>
-                    <svg class="smoky-mp__blob smoky-mp__blob--dot" viewBox="-100 -100 200 200" aria-hidden="true"><path d="{{ blob_b }}" fill="var(--smoky-dark)"/></svg>
-                    {%- if product.featured_image -%}
-                      {{ product.featured_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '400, 600, 800', sizes: '(min-width: 990px) 30vw, 45vw', class: 'smoky-mp__img' }}
-                    {%- else -%}
-                      <img src="{{ 'smoky-mascot-happy-sticker.svg' | asset_url }}" alt="" loading="lazy" width="249" height="323" class="smoky-mp__img smoky-mp__img--ph">
-                    {%- endif -%}
-                  </div>
-                  <div class="smoky-mp__info">
-                    <h3 class="smoky-mp__name">{{ product.title }}</h3>
-                    {%- assign desc = product.description | strip_html | truncate: 80 -%}
-                    {%- if desc != blank -%}<p class="smoky-mp__desc">{{ desc }}</p>{%- endif -%}
-                    <div class="smoky-mp__row">
-                      {%- if section.settings.show_price and product.price > 0 -%}<span class="smoky-mp__price">{{ product.price | money }}</span>{%- endif -%}
-                      {%- if section.settings.ordering == false -%}
-                        <button type="button" class="smoky-btn smoky-mp__btn smoky-mp__btn--soon" aria-disabled="true">
-                          <span class="smoky-btn__shadow"></span>
-                          <span class="smoky-btn__content">
-                            <span class="smoky-roll"><span>{{ section.settings.soon_label }}</span><span class="smoky-roll__dup">{{ section.settings.soon_label }}</span></span>
-                          </span>
-                        </button>
-                      {%- elsif product.available -%}
-                        <form class="smoky-mp__add" data-smoky-add data-product-id="{{ product.id }}">
-                          {%- if product.has_only_default_variant -%}
-                            <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-                          {%- else -%}
-                            {%- # variants are picked right here — the card never leads to the product page -%}
-                            <select name="id" class="smoky-mp__variant" aria-label="{{ section.settings.choose_label | escape }}">
-                              {%- for variant in product.variants -%}
-                                {%- if variant.available -%}<option value="{{ variant.id }}">{{ variant.title }}</option>{%- endif -%}
-                              {%- endfor -%}
-                            </select>
-                          {%- endif -%}
-                          <input type="hidden" name="quantity" value="1">
-                          <button type="submit" class="smoky-btn smoky-mp__btn">
-                            <span class="smoky-btn__shadow"></span>
-                            <span class="smoky-btn__content">
-                              <span class="smoky-roll" data-label><span>{{ section.settings.button_label }}</span><span class="smoky-roll__dup">{{ section.settings.button_label }}</span></span>
-                              <span class="smoky-mp__added" data-added hidden>{{ section.settings.added_label }}</span>
-                            </span>
-                          </button>
-                        </form>
-                      {%- else -%}
-                        <span class="smoky-btn smoky-mp__btn smoky-mp__btn--off" aria-disabled="true">
-                          <span class="smoky-btn__shadow"></span>
-                          <span class="smoky-btn__content">{{ 'smoky.general.sold_out' | t }}</span>
-                        </span>
-                      {%- endif -%}
-                    </div>
-                  </div>
-                </article>
+                {%- render 'smoky-menu-card', product: product, index: forloop.index0, blob_a: blob_a, blob_b: blob_b, blob_c: blob_c, show_price: section.settings.show_price, ordering: section.settings.ordering, soon_label: section.settings.soon_label, choose_label: section.settings.choose_label, button_label: section.settings.button_label, added_label: section.settings.added_label -%}
               {%- else -%}
                 <p class="smoky-mp__empty">{{ 'smoky.menu.empty' | t }}</p>
               {%- endfor -%}
@@ -292,6 +321,8 @@
   /* ---- info below ---- */
   /* centred under the centred blob: name → description → price → pill */
   #smoky-mp-{{ section.id }} .smoky-mp__info { padding-top: clamp(10px, 1.2vw, 16px); text-align: center; }
+  #smoky-mp-{{ section.id }} .smoky-mp__name a { color: inherit; text-decoration: none; }
+  #smoky-mp-{{ section.id }} .smoky-mp__name a:hover { color: var(--smoky-pink); }
 
   #smoky-mp-{{ section.id }} .smoky-mp__name {
     margin: 0 0 4px;

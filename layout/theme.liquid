@@ -205,7 +205,7 @@
       if template.name == 'page' and template.suffix == 'menu'
         assign smoky_ot_auto = true
         assign smoky_ot_chip = true
-      elsif template.name == 'product'
+      elsif template.name == 'product' or template.name == 'collection'
         assign smoky_ot_chip = true
       endif
     -%}
