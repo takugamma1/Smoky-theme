@@ -49,7 +49,7 @@
             "image": "shopify://shop_images/c76c6954-0913-49a7-afca-03fa0df3a9de.png",
             "title": "Кебапчета",
             "subtitle": "Класиката, която ни събира",
-            "link": "shopify://pages/меню"
+            "link": "shopify://collections/кебапчета"
           }
         },
         "card_kyufteta": {
@@ -59,7 +59,7 @@
             "image": "shopify://shop_images/00695fb5-f5e1-43f3-9d7a-14efdcc9d80f.png",
             "title": "Кюфтета",
             "subtitle": "По селски, с лук и магданоз",
-            "link": "shopify://pages/меню"
+            "link": "shopify://collections/кюфтета"
           }
         },
         "card_stekove": {
@@ -69,7 +69,7 @@
             "image": "shopify://shop_images/425462c4-59dc-4f15-b5d0-ec6d8acdba44.png",
             "title": "Кътове",
             "subtitle": "Врат, Ребра, Беконче",
-            "link": "shopify://pages/меню"
+            "link": "shopify://collections/ребра-и-пържоли"
           }
         },
         "card_pileshko": {
@@ -79,7 +79,7 @@
             "image": "shopify://shop_images/3850818b-39c5-4c64-b31d-5153ed0e2773.png",
             "title": "Пилешко",
             "subtitle": "Модерно мариновано",
-            "link": "shopify://pages/меню"
+            "link": "shopify://collections/пилешко-на-скара"
           }
         }
       },
