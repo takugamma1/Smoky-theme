@@ -487,6 +487,7 @@
         const ajaxCart = await fetch('/cart.js', { headers: { Accept: 'application/json' } }).then((r) => r.json());
         deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart), detail: { items: ajaxCart.items, source: 'smoky-product', sourceId: form.dataset.productId, itemCount: count, productId: form.dataset.productId, sections: res.sections, didError: false } });
         document.querySelectorAll('[data-smoky-cart-count]').forEach((el) => { el.textContent = ajaxCart.item_count; el.classList.toggle('is-empty', !ajaxCart.item_count); });
+        window.smokyTrackAddToCart?.(res, count);
         addBtn.classList.add('is-added');
         form.querySelector('[data-label]').hidden = true;
         form.querySelector('[data-added]').hidden = false;

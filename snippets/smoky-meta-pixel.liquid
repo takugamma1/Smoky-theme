@@ -1,0 +1,43 @@
+{%- doc -%}
+  Meta Pixel „smoky“ (dataset 1790277062216365) for the storefront pages: PageView everywhere,
+  ViewContent on the product page, AddToCart through window.smokyTrackAddToCart
+  (snippets/smoky-tag-manager.liquid). Rendered after content_for_header and after that snippet's
+  'consent' part (it uses window.smokyOnConsent from there).
+
+  Nothing is sent until the visitor allows marketing in Shopify's cookie banner
+  (fbq 'consent' revoke → grant; events wait in the queue meanwhile).
+
+  InitiateCheckout / AddPaymentInfo / Purchase happen on Shopify's checkout, which does not run
+  theme code — they come from the custom pixel in admin → Settings → Customer events
+  (source kept in the project folder: tracking/meta-checkout-pixel.js).
+
+  Do NOT also connect this pixel in the Facebook & Instagram app without removing this snippet
+  and that custom pixel first — every event would be counted twice.
+{%- enddoc -%}
+
+{%- unless request.design_mode -%}
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+
+    fbq('consent', 'revoke');
+    fbq('init', '1790277062216365');
+    fbq('track', 'PageView');
+    {%- if template.name == 'product' and product %}
+    fbq('track', 'ViewContent', {
+      content_ids: [{{ product.id | append: '' | json }}],
+      content_type: 'product',
+      content_name: {{ product.title | json }},
+      value: {{ product.selected_or_first_available_variant.price | divided_by: 100.0 | json }},
+      currency: {{ cart.currency.iso_code | json }}
+    });
+    {%- endif %}
+
+    window.smokyOnConsent(function (p) {
+      fbq('consent', p.marketingAllowed() ? 'grant' : 'revoke');
+    });
+  </script>
+{%- endunless -%}

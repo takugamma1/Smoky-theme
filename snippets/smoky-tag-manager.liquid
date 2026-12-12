@@ -1,0 +1,146 @@
+{%- doc -%}
+  Google Tag Manager (container GTM-WQXT6NT8) for the storefront pages.
+
+  `part: 'head'` goes first inside <head>: consent defaults (everything denied until Shopify's
+  cookie banner says otherwise), the container, and the dataLayer helpers.
+  `part: 'body'` goes first inside <body> (the no-JavaScript fallback).
+  `part: 'consent'` goes after content_for_header, where Shopify.loadFeatures exists: it reads the
+  visitor's choice from Shopify's cookie banner and passes it to Google consent mode.
+
+  dataLayer events pushed from the theme (GA4 ecommerce shape): view_item (product page),
+  add_to_cart (menu cards + product page, through window.smokyTrackAddToCart, which also
+  sends Meta's AddToCart — see snippets/smoky-meta-pixel.liquid).
+  begin_checkout / add_payment_info / purchase happen on Shopify's checkout, which does not run
+  theme code — they come from the custom pixel in admin → Settings → Customer events
+  (source kept in the project folder: tracking/gtm-checkout-pixel.js).
+
+  @param {string} part - 'head', 'body' or 'consent'
+{%- enddoc -%}
+
+{%- unless request.design_mode -%}
+  {%- if part == 'head' -%}
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted',
+        wait_for_update: 2000
+      });
+    </script>
+    <script>
+      gtag('js', new Date());
+      dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQXT6NT8"></script>
+    <script>
+
+      window.smokyCurrency = {{ cart.currency.iso_code | json }};
+      /* line = the JSON /cart/add.js answers with */
+      window.smokyTrackAddToCart = function (line, quantity) {
+        try {
+          if (!line || !line.product_id) return;
+          var qty = quantity || line.quantity || 1;
+          var price = (line.final_price != null ? line.final_price : line.price) / 100;
+          dataLayer.push({ ecommerce: null });
+          dataLayer.push({
+            event: 'add_to_cart',
+            ecommerce: {
+              currency: window.smokyCurrency,
+              value: Math.round(price * qty * 100) / 100,
+              items: [{
+                item_id: String(line.product_id),
+                item_name: line.product_title || line.title,
+                item_variant: line.variant_title || undefined,
+                price: price,
+                quantity: qty
+              }]
+            }
+          });
+          if (window.fbq) {
+            fbq('track', 'AddToCart', {
+              content_ids: [String(line.product_id)],
+              content_type: 'product',
+              content_name: line.product_title || line.title,
+              value: Math.round(price * qty * 100) / 100,
+              currency: window.smokyCurrency
+            });
+          }
+        } catch (e) {}
+      };
+    </script>
+    {%- if template.name == 'product' and product -%}
+      {%- assign smoky_gtm_variant = product.selected_or_first_available_variant -%}
+      <script>
+        dataLayer.push({ ecommerce: null });
+        dataLayer.push({
+          event: 'view_item',
+          ecommerce: {
+            currency: {{ cart.currency.iso_code | json }},
+            value: {{ smoky_gtm_variant.price | divided_by: 100.0 | json }},
+            items: [{
+              item_id: {{ product.id | append: '' | json }},
+              item_name: {{ product.title | json }},
+              item_category: {{ product.type | json }},
+              price: {{ smoky_gtm_variant.price | divided_by: 100.0 | json }},
+              quantity: 1
+            }]
+          }
+        });
+      </script>
+    {%- endif -%}
+  {%- elsif part == 'body' -%}
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WQXT6NT8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  {%- elsif part == 'consent' -%}
+    <script>
+      /*
+        window.smokyOnConsent(fn): calls fn(customerPrivacy) once Shopify's consent API is there and
+        again every time the visitor answers the cookie banner. The API is loaded by the cookie
+        banner itself; we only ask for it ourselves if it has not shown up after a few seconds
+        (asking for it in parallel with other apps makes Shopify.loadFeatures fail for one of them).
+      */
+      window.smokyOnConsent = (function () {
+        var listeners = [];
+        var ready = false;
+        function api() {
+          var p = window.Shopify && window.Shopify.customerPrivacy;
+          return p && p.marketingAllowed && p.analyticsProcessingAllowed ? p : null;
+        }
+        function run() {
+          var p = api();
+          if (!p) return;
+          ready = true;
+          listeners.forEach(function (fn) { try { fn(p); } catch (e) {} });
+        }
+        var tries = 0;
+        (function wait() {
+          if (api()) return run();
+          tries += 1;
+          if (tries === 20 && window.Shopify && window.Shopify.loadFeatures) {
+            window.Shopify.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], function () {});
+          }
+          if (tries < 120) setTimeout(wait, 250);
+        })();
+        document.addEventListener('visitorConsentCollected', run);
+        return function (fn) {
+          listeners.push(fn);
+          if (ready) { try { fn(api()); } catch (e) {} }
+        };
+      })();
+
+      window.smokyOnConsent(function (p) {
+        var marketing = p.marketingAllowed() ? 'granted' : 'denied';
+        gtag('consent', 'update', {
+          ad_storage: marketing,
+          ad_user_data: marketing,
+          ad_personalization: marketing,
+          analytics_storage: p.analyticsProcessingAllowed() ? 'granted' : 'denied'
+        });
+      });
+    </script>
+  {%- endif -%}
+{%- endunless -%}

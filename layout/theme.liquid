@@ -6,6 +6,7 @@
   lang="{{ request.locale.iso_code }}"
 >
   <head>
+    {%- render 'smoky-tag-manager', part: 'head' -%}
     {%- comment -%}
       Smoky: the cart lives in the drawer, where the delivery address, phone and note are
       collected (snippets/smoky-cart-delivery.liquid). The /cart page would skip that, so it
@@ -61,9 +62,12 @@
     {% endif %}
 
     {{ content_for_header }}
+    {%- render 'smoky-tag-manager', part: 'consent' -%}
+    {%- render 'smoky-meta-pixel' -%}
   </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+    {%- render 'smoky-tag-manager', part: 'body' -%}
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'chat-drawer' %}
